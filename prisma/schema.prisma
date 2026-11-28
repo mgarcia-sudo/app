@@ -1,0 +1,56 @@
+// Local development uses SQLite. For hosted Postgres, change the provider
+// to "postgresql" and follow the deploy steps in the README.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("staff")
+  createdAt    DateTime @default(now())
+  batches      Batch[]
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  kind      String
+  address   String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  batches   Batch[]
+}
+
+model Batch {
+  id            String   @id @default(cuid())
+  locationId    String
+  location      Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  date          DateTime
+  lotNumber     String
+  product       String
+  stage         String
+  inputWeightG  Float
+  outputWeightG Float
+  staffName     String
+  notes         String   @default("")
+  searchText    String   @default("")
+  demo          Boolean  @default(false)
+  createdById   String?
+  createdBy     User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([locationId, date])
+  @@index([date])
+  @@index([demo])
+}
